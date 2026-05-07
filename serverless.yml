@@ -1,0 +1,48 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: corebik
+service: notification-service
+frameworkVersion: "4"
+useDotenv: true
+
+plugins:
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: ${env:AWS_NODEJS_RUNTIME, 'nodejs22.x'}
+  stage: ${opt:stage, 'dev'}
+  region: ${env:AWS_DEFAULT_REGION, 'us-east-1'}
+  memorySize: 256
+  iamRoleStatements:
+    - ${file(iam/SendMailIAM.yml):SendMailIAM}
+
+resources:
+  Resources:
+    MailQueue: ${file(resources/MailQueue.yml):MailQueue}
+  Outputs:
+    MailQueueArn: ${file(resources/MailQueue.yml):Outputs.MailQueueArn}
+    MailQueueUrl: ${file(resources/MailQueue.yml):Outputs.MailQueueUrl}
+
+build:
+  esbuild:
+    bundle: true
+    minify: false
+    format: cjs
+    target: ${env:ESBUILD_TARGET, 'node22'}
+    platform: node
+
+functions:
+  sendMail:
+    handler: src/handlers/sendMail.handler
+    events: 
+      - sqs:
+          arn: ${self:custom.mailQueue.arn}
+          batchSize: 1
+
+custom:
+  mailQueue:
+    name: MailQueue-${self:provider.stage}
+    arn: !GetAtt MailQueue.Arn
+    url: !Ref MailQueue
+  serverless-offline:
+    httpPort: 5000

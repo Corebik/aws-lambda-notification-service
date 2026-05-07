@@ -1,0 +1,23 @@
+{
+  "name": "notification-service",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "local": "serverless offline",
+    "deploy": "serverless deploy"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.150",
+    "esbuild": "0.25.5",
+    "serverless-offline": "14.4.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.8.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.1043.0"
+  }
+}
